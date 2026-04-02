@@ -18,22 +18,30 @@ package org.futo.inputmethod.latin.spellcheck;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Rect;
 import android.service.textservice.SpellCheckerService;
-import android.view.inputmethod.InputMethodSubtype;
+import android.view.inputmethod.EditorInfo;
 import android.view.textservice.SuggestionsInfo;
 
 import org.futo.inputmethod.keyboard.Keyboard;
+import org.futo.inputmethod.keyboard.internal.KeyboardLayoutElement;
+import org.futo.inputmethod.keyboard.internal.KeyboardLayoutKind;
+import org.futo.inputmethod.keyboard.internal.KeyboardLayoutPage;
 import org.futo.inputmethod.latin.DictionaryFacilitator;
 import org.futo.inputmethod.latin.DictionaryFacilitatorLruCache;
 import org.futo.inputmethod.latin.NgramContext;
 import org.futo.inputmethod.latin.R;
 import org.futo.inputmethod.latin.SuggestedWords;
+import org.futo.inputmethod.latin.settings.LongPressKeySettings;
 import org.futo.inputmethod.latin.common.ComposedData;
 import org.futo.inputmethod.latin.settings.SettingsValuesForSuggestion;
 import org.futo.inputmethod.latin.uix.PreferenceUtils;
 import org.futo.inputmethod.latin.utils.AdditionalSubtypeUtils;
 import org.futo.inputmethod.latin.utils.ScriptUtils;
 import org.futo.inputmethod.latin.utils.SuggestionResults;
+import org.futo.inputmethod.v2keyboard.KeyboardLayoutSetV2;
+import org.futo.inputmethod.v2keyboard.KeyboardLayoutSetV2Params;
+import org.futo.inputmethod.v2keyboard.RegularKeyboardSize;
 
 import java.util.Collections;
 import java.util.Locale;
@@ -220,11 +228,29 @@ public final class AndroidSpellCheckerService extends SpellCheckerService
 
     private Keyboard createKeyboardForLocale(final Locale locale) {
         final String keyboardLayoutName = getKeyboardLayoutNameForLocale(locale);
-        final InputMethodSubtype subtype = AdditionalSubtypeUtils.createDummyAdditionalSubtype(
-                locale.toString(), keyboardLayoutName);
-        throw new UnsupportedOperationException("TODO: Implement");
-        //final KeyboardLayoutSet keyboardLayoutSet = createKeyboardSetForSpellChecker(subtype);
-        //return keyboardLayoutSet.getKeyboard(KeyboardId.ELEMENT_ALPHABET);
+        AdditionalSubtypeUtils.createDummyAdditionalSubtype(locale.toString(), keyboardLayoutName);
+        final RegularKeyboardSize computedSize = new RegularKeyboardSize(
+                SPELLCHECKER_DUMMY_KEYBOARD_WIDTH,
+                SPELLCHECKER_DUMMY_KEYBOARD_HEIGHT,
+                new Rect(),
+                SPELLCHECKER_DUMMY_KEYBOARD_HEIGHT / 4);
+        final KeyboardLayoutSetV2Params params = new KeyboardLayoutSetV2Params(
+                computedSize,
+                keyboardLayoutName,
+                locale,
+                null,
+                new EditorInfo(),
+                false,
+                0,
+                false,
+                false,
+                false,
+                4.0f,
+                null,
+                LongPressKeySettings.load(this));
+        final KeyboardLayoutSetV2 keyboardLayoutSet = new KeyboardLayoutSetV2(this, params);
+        return keyboardLayoutSet.getKeyboard(
+                new KeyboardLayoutElement(KeyboardLayoutKind.Alphabet0, KeyboardLayoutPage.Base));
     }
 
     /*private KeyboardLayoutSet createKeyboardSetForSpellChecker(final InputMethodSubtype subtype) {
